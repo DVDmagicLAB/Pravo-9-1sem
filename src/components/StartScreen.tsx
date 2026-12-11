@@ -6,7 +6,7 @@
  */
 
 import type { User } from 'firebase/auth';
-import { ArrowRight, BookOpen, CheckCircle2, Clock, FileCheck2, LogIn, RotateCcw, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, LogIn, RotateCcw, ShieldCheck } from 'lucide-react';
 import { LICENSE_INFO } from '../data/licenseInfo';
 import {
   CLASS_OPTIONS,
@@ -193,37 +193,51 @@ export function StartScreen({
             </ol>
           </div>
 
-          {/* Concise Key Conditions */}
+          {/* Expanded Academic Integrity Card */}
           <div className="bg-white dark:bg-[#161B22] border border-slate-200 dark:border-[#2B3440] rounded-xl p-6 space-y-4">
-            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-[#F3F4F6]">
-              Основні умови оцінювання
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 text-sm">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-slate-900 dark:text-[#F3F4F6]">
+                <ShieldCheck className="w-5 h-5 text-[#4338CA] dark:text-[#E0A83B] shrink-0" />
+                <h2 className="font-display text-lg font-bold">
+                  Академічна доброчесність
+                </h2>
+              </div>
+              <p className="text-sm text-slate-600 dark:text-[#9CA3AF] leading-relaxed">
+                Діагностична робота виконується самостійно та чесно, щоб відобразити реальний рівень правових знань і вмінь без зайвого стресу. Перед початком учень підтверджує коротку декларацію доброчесності.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 text-sm">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-[#F3F4F6]">
-                  <Clock className="w-4 h-4 text-[#4338CA] dark:text-[#E0A83B]" />
-                  <span>45 або 60 хвилин</span>
-                </div>
+                <p className="font-semibold text-slate-900 dark:text-[#F3F4F6]">
+                  Самостійність без ШІ та підказок
+                </p>
                 <p className="text-slate-600 dark:text-[#9CA3AF] leading-relaxed">
-                  Таймер визначається автоматично за формою навчання: 45 хв (змішана) або 60 хв (екстернат, сімейна). Є автозбереження.
+                  Робота виконується без підручника, пошукових систем, сторонніх підказок та інструментів штучного інтелекту.
                 </p>
               </div>
               <div className="space-y-1">
-                <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-[#F3F4F6]">
-                  <FileCheck2 className="w-4 h-4 text-[#4338CA] dark:text-[#E0A83B]" />
-                  <span>1 спроба · 48 балів</span>
-                </div>
+                <p className="font-semibold text-slate-900 dark:text-[#F3F4F6]">
+                  Закрита Студія теорії під час тесту
+                </p>
                 <p className="text-slate-600 dark:text-[#9CA3AF] leading-relaxed">
-                  Один із 5 варіантів призначається випадково на старті. Паритет ГР1 (16 б.) · ГР2 (16 б.) · ГР3 (16 б.).
+                  На час виконання роботи доступ до теоретичних матеріалів автоматично зачиняється і знову відкривається після здачі.
                 </p>
               </div>
               <div className="space-y-1">
-                <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-[#F3F4F6]">
-                  <ShieldCheck className="w-4 h-4 text-[#4338CA] dark:text-[#E0A83B]" />
-                  <span>Доброчесність</span>
-                </div>
+                <p className="font-semibold text-slate-900 dark:text-[#F3F4F6]">
+                  Власні формулювання у відкритих завданнях
+                </p>
                 <p className="text-slate-600 dark:text-[#9CA3AF] leading-relaxed">
-                  Самостійне виконання без ШІ й сторонніх джерел; на час тесту Студія теорії та вставка тексту вимикаються.
+                  У юридичному кейсі IRAC та відкритому питанні вимкнено вставку й перетягування тексту — відповідь пишеться власними словами.
+                </p>
+              </div>
+              <div className="space-y-1">
+                <p className="font-semibold text-slate-900 dark:text-[#F3F4F6]">
+                  Індивідуальний варіант і прозорий протокол
+                </p>
+                <p className="text-slate-600 dark:text-[#9CA3AF] leading-relaxed">
+                  Один із 5 варіантів і порядок опцій формуються індивідуально, а в протоколі вчителя фіксуються спроби вставки та виходи з вкладки.
                 </p>
               </div>
             </div>
