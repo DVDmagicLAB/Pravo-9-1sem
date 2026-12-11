@@ -14,6 +14,7 @@ import {
   Archive,
   BookMarked,
   FileUp,
+  Globe,
   LogIn,
   RefreshCw,
   Search,
@@ -504,44 +505,91 @@ export function TeacherPanel({
         </section>
       )}
 
-      {/* SUB-TAB 3: METHODOLOGY & SCALE */}
+      {/* SUB-TAB 3: METHODOLOGY, SCALE & GITHUB PAGES DEPLOYMENT */}
       {subTab === 'guide' && (
-        <section className="bg-white dark:bg-[#161B22] border border-slate-200 dark:border-[#2B3440] rounded-xl p-6 space-y-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#4338CA] dark:text-[#E0A83B]">
-            <BookMarked className="w-4 h-4" />
-            <span>Шкала переведення 48 → 12 балів ({LICENSE_INFO.normativeRef})</span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs sm:text-sm border-collapse border border-slate-200 dark:border-[#2B3440]">
-              <thead>
-                <tr className="bg-[#F8FAFC] dark:bg-[#0E1116] text-left">
-                  <th className="p-2 border border-slate-200 dark:border-[#2B3440]">Оцінка</th>
-                  <th className="p-2 border border-slate-200 dark:border-[#2B3440]">Рівень</th>
-                  <th className="p-2 border border-slate-200 dark:border-[#2B3440]">Бали (із 48)</th>
-                  <th className="p-2 border border-slate-200 dark:border-[#2B3440]">Частка</th>
-                  <th className="p-2 border border-slate-200 dark:border-[#2B3440]">Характеристика</th>
-                </tr>
-              </thead>
-              <tbody>
-                {SCALE_48_TO_12.map((row) => (
-                  <tr key={row.grade}>
-                    <td className="p-2 border border-slate-200 dark:border-[#2B3440] font-mono tabular-nums font-bold">
-                      {row.grade}
-                    </td>
-                    <td className="p-2 border border-slate-200 dark:border-[#2B3440]">{row.level}</td>
-                    <td className="p-2 border border-slate-200 dark:border-[#2B3440] font-mono tabular-nums">
-                      {row.min === row.max ? row.min : `${row.min}–${row.max}`}
-                    </td>
-                    <td className="p-2 border border-slate-200 dark:border-[#2B3440] font-mono tabular-nums">
-                      {row.pct}
-                    </td>
-                    <td className="p-2 border border-slate-200 dark:border-[#2B3440]">{row.summary}</td>
+        <div className="space-y-6">
+          <section className="bg-white dark:bg-[#161B22] border border-slate-200 dark:border-[#2B3440] rounded-xl p-6 space-y-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#4338CA] dark:text-[#E0A83B]">
+              <BookMarked className="w-4 h-4" />
+              <span>Шкала переведення 48 → 12 балів ({LICENSE_INFO.normativeRef})</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs sm:text-sm border-collapse border border-slate-200 dark:border-[#2B3440]">
+                <thead>
+                  <tr className="bg-[#F8FAFC] dark:bg-[#0E1116] text-left">
+                    <th className="p-2 border border-slate-200 dark:border-[#2B3440]">Оцінка</th>
+                    <th className="p-2 border border-slate-200 dark:border-[#2B3440]">Рівень</th>
+                    <th className="p-2 border border-slate-200 dark:border-[#2B3440]">Бали (із 48)</th>
+                    <th className="p-2 border border-slate-200 dark:border-[#2B3440]">Частка</th>
+                    <th className="p-2 border border-slate-200 dark:border-[#2B3440]">Характеристика</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                </thead>
+                <tbody>
+                  {SCALE_48_TO_12.map((row) => (
+                    <tr key={row.grade}>
+                      <td className="p-2 border border-slate-200 dark:border-[#2B3440] font-mono tabular-nums font-bold">
+                        {row.grade}
+                      </td>
+                      <td className="p-2 border border-slate-200 dark:border-[#2B3440]">{row.level}</td>
+                      <td className="p-2 border border-slate-200 dark:border-[#2B3440] font-mono tabular-nums">
+                        {row.min === row.max ? row.min : `${row.min}–${row.max}`}
+                      </td>
+                      <td className="p-2 border border-slate-200 dark:border-[#2B3440] font-mono tabular-nums">
+                        {row.pct}
+                      </td>
+                      <td className="p-2 border border-slate-200 dark:border-[#2B3440]">{row.summary}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="bg-white dark:bg-[#161B22] border border-slate-200 dark:border-[#2B3440] rounded-xl p-6 space-y-5">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#4338CA] dark:text-[#E0A83B]">
+                <Globe className="w-4 h-4" />
+                <span>Розгортання на GitHub Pages (власний домен CNAME)</span>
+              </div>
+              <p className="text-sm text-slate-600 dark:text-[#9CA3AF]">
+                Застосунок працює повністю на стороні браузера (SPA + Firebase SDK), тому на GitHub Pages зберігається 100% функціоналу: вхід Google, журнал робіт у Firestore, Студія теорії, друк протоколу А4, JSON-резерв і архівний режим (<span className="font-mono">?mode=archive</span>).
+              </p>
+            </div>
+
+            <ol className="space-y-3 text-sm text-slate-700 dark:text-[#D1D5DB]">
+              <li className="flex gap-3">
+                <span className="font-mono text-xs font-bold text-[#4338CA] dark:text-[#E0A83B] mt-0.5 shrink-0">01.</span>
+                <span>
+                  <strong className="text-slate-900 dark:text-[#F3F4F6]">Додайте файл <span className="font-mono">public/CNAME</span></strong> — впишіть одним рядком ваш піддомен без <span className="font-mono">https://</span> (наприклад, <span className="font-mono">pravo9.yourdomain.ua</span>). Сценарій <span className="font-mono">.github/workflows/deploy-pages.yml</span> автоматично скопіює його у збірку.
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-mono text-xs font-bold text-[#4338CA] dark:text-[#E0A83B] mt-0.5 shrink-0">02.</span>
+                <span>
+                  <strong className="text-slate-900 dark:text-[#F3F4F6]">Налаштуйте DNS-запис</strong> — у панелі реєстратора домену створіть запис типу <span className="font-mono">CNAME</span> для піддомену (<span className="font-mono">pravo9</span>) зі значенням <span className="font-mono">&lt;ваш-логін&gt;.github.io</span>.
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-mono text-xs font-bold text-[#4338CA] dark:text-[#E0A83B] mt-0.5 shrink-0">03.</span>
+                <span>
+                  <strong className="text-slate-900 dark:text-[#F3F4F6]">Увімкніть GitHub Pages</strong> — у репозиторії відкрийте <em>Settings → Pages → Source: GitHub Actions</em>, вкажіть свій <em>Custom domain</em> і після перевірки DNS активуйте <em>Enforce HTTPS</em>.
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-mono text-xs font-bold text-[#4338CA] dark:text-[#E0A83B] mt-0.5 shrink-0">04.</span>
+                <span>
+                  <strong className="text-slate-900 dark:text-[#F3F4F6]">Додайте домен у Firebase Auth</strong> — у Firebase Console (<span className="font-mono">pravo-9-1sem</span> → <em>Authentication → Settings → Authorized domains</em>) додайте ваш домен і <span className="font-mono">&lt;ваш-логін&gt;.github.io</span>, щоб працював вхід Google.
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-mono text-xs font-bold text-[#4338CA] dark:text-[#E0A83B] mt-0.5 shrink-0">05.</span>
+                <span>
+                  <strong className="text-slate-900 dark:text-[#F3F4F6]">Перевірте правила Firestore</strong> — переконайтеся, що для бази <span className="font-mono">ai-studio-afc5742d-e969-4f20-97c2-ee2ca634de6a</span> опубліковано актуальний вміст <span className="font-mono">firestore.rules</span>. Повний довідник збережено у файлі <span className="font-mono">GITHUB_PAGES_DEPLOY.md</span>.
+                </span>
+              </li>
+            </ol>
+          </section>
+        </div>
       )}
     </div>
   );

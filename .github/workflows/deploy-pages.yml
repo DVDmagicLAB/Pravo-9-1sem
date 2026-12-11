@@ -46,7 +46,11 @@ jobs:
         run: |
           touch dist/.nojekyll
           cp dist/index.html dist/404.html
-          if [ -f "public/CNAME" ]; then cp public/CNAME dist/CNAME; fi
+          if [ -f "public/CNAME" ]; then
+            cp public/CNAME dist/CNAME
+          elif [ -f "CNAME" ]; then
+            cp CNAME dist/CNAME
+          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

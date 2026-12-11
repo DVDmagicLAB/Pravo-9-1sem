@@ -57,6 +57,7 @@ export function buildStandaloneHtmlDocument(): string {
         <div><label>Форма навчання</label><select id="sForm" onchange="updateHint()"><option value="Змішана">Змішана</option><option value="Екстернат">Екстернат</option><option value="Сімейна">Сімейна</option></select></div>
       </div>
       <p id="autoHint" class="hint">Таймер: 45 хв (автоматично) · Варіант (1–5) призначається випадково на початку роботи.</p>
+      <p id="errMsg" class="hidden" style="color:var(--red);font-weight:600;font-size:14px;"></p>
       <div style="margin-top:16px;"><button class="btn btn-primary" onclick="startOffline()">Почати роботу</button></div>
     </section>
     <section id="view-exam" class="hidden">
@@ -67,20 +68,42 @@ export function buildStandaloneHtmlDocument(): string {
   <footer>${LICENSE_INFO.shortFooterNotice}</footer>
   <script>
     const VARIANTS = ${serializedVariants};
+    const DRAFT_KEY = 'pravo9_standalone_draft_v1';
     let state = null;
+    let timerId = null;
     function show(id){ ['start','exam'].forEach(k=>document.getElementById('view-'+k).classList.toggle('hidden', k!==id)); }
     function getTimerForForm(form){ return form === 'Змішана' ? 45 : 60; }
+    function saveDraft(){ try { if (state) localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch(e){} }
     function updateHint(){
       const mins = getTimerForForm(document.getElementById('sForm').value);
       document.getElementById('autoHint').textContent = 'Таймер: ' + mins + ' хв (автоматично) · Варіант (1–5) призначається випадково на початку роботи.';
     }
+    function startTimer(){
+      const el = document.getElementById('timer');
+      el.classList.remove('hidden');
+      if (timerId) clearInterval(timerId);
+      const tick = () => {
+        if (!state) return;
+        const m = Math.floor(Math.max(0, state.secondsLeft) / 60);
+        const s = Math.max(0, state.secondsLeft) % 60;
+        el.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+        if (state.secondsLeft <= 0) { clearInterval(timerId); return; }
+        state.secondsLeft -= 1;
+        saveDraft();
+      };
+      tick();
+      timerId = setInterval(tick, 1000);
+    }
     function startOffline(){
+      const errEl = document.getElementById('errMsg');
       const name = document.getElementById('sName').value.trim();
-      if(!name){ alert('Введіть ПІБ учня'); return; }
+      if(!name){ errEl.textContent = 'Введіть прізвище, ім’я та по батькові учня.'; errEl.classList.remove('hidden'); return; }
+      errEl.classList.add('hidden');
       const studyForm = document.getElementById('sForm').value;
+      const mins = getTimerForForm(studyForm);
       const vid = Math.floor(Math.random() * 5) + 1;
-      state = { studentName:name, studentClass:document.getElementById('sClass').value, studyForm:studyForm, variantId:vid, timerMinutes:getTimerForForm(studyForm), startedAt:new Date().toISOString(), finishedAt:null, tabSwitches:0, answers:{ mcq:{}, tf:{}, matching:{}, irac:{issue:'',rule:'',analysis:'',conclusion:''}, open:'' } };
-      renderOffline(); show('exam');
+      state = { studentName:name, studentClass:document.getElementById('sClass').value, studyForm:studyForm, variantId:vid, timerMinutes:mins, secondsLeft:mins*60, startedAt:new Date().toISOString(), finishedAt:null, tabSwitches:0, answers:{ mcq:{}, tf:{}, matching:{}, irac:{issue:'',rule:'',analysis:'',conclusion:''}, open:'' } };
+      saveDraft(); renderOffline(); startTimer(); show('exam');
     }
     function renderOffline(){
       const v = VARIANTS[state.variantId];
