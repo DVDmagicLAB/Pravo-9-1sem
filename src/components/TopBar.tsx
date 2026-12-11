@@ -69,7 +69,8 @@ export function TopBar({
             }}
             className="font-display text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-[#F3F4F6] hover:text-[#4338CA] dark:hover:text-[#E0A83B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {LICENSE_INFO.appName}
+            <span className="sm:hidden">{LICENSE_INFO.shortAppName}</span>
+            <span className="hidden sm:inline">{LICENSE_INFO.appName}</span>
           </button>
 
           {/* Zone 2: Clean single-line text navigation links */}

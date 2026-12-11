@@ -221,8 +221,10 @@ function AppContent() {
           } else {
             setCloudSubmission(null);
           }
+          setAuthError(null);
         } catch (err) {
           console.error('Failed to hydrate user data:', err);
+          setAuthError(describeFirestoreError(err));
         }
       } else {
         setCloudSubmission(null);

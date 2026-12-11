@@ -243,13 +243,20 @@ export function StartScreen({
 
           {/* Auth block */}
           {user ? (
-            <div className="p-3.5 rounded-lg bg-[#EEF2FF] dark:bg-[#1C232D] border border-indigo-200/70 dark:border-[#2B3440] text-sm">
-              <p className="font-semibold text-slate-900 dark:text-[#F3F4F6]">
-                Увійшли через Google
-              </p>
-              <p className="text-xs text-slate-600 dark:text-[#9CA3AF] truncate mt-0.5">
-                {user.email} · Хмарне збереження в журналі вчителя активне
-              </p>
+            <div className="space-y-2">
+              <div className="p-3.5 rounded-lg bg-[#EEF2FF] dark:bg-[#1C232D] border border-indigo-200/70 dark:border-[#2B3440] text-sm">
+                <p className="font-semibold text-slate-900 dark:text-[#F3F4F6]">
+                  Увійшли через Google
+                </p>
+                <p className="text-xs text-slate-600 dark:text-[#9CA3AF] truncate mt-0.5">
+                  {user.email} · Хмарне збереження в журналі вчителя активне
+                </p>
+              </div>
+              {authError && (
+                <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                  {authError}
+                </p>
+              )}
             </div>
           ) : (
             <div className="space-y-3">

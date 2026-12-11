@@ -20,6 +20,7 @@ import {
   getDocFromServer,
   getDocs,
   getFirestore,
+  initializeFirestore,
   limit,
   orderBy,
   query,
@@ -52,7 +53,18 @@ import {
 const app = initializeApp(firebaseConfig);
 const rawDatabaseId = (firebaseConfig as { firestoreDatabaseId?: unknown }).firestoreDatabaseId;
 const configuredDatabaseId = typeof rawDatabaseId === 'string' ? rawDatabaseId.trim() : '';
-export const db = configuredDatabaseId ? getFirestore(app, configuredDatabaseId) : getFirestore(app);
+
+function createFirestoreInstance() {
+  try {
+    return configuredDatabaseId
+      ? initializeFirestore(app, { experimentalAutoDetectLongPolling: true }, configuredDatabaseId)
+      : initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+  } catch {
+    return configuredDatabaseId ? getFirestore(app, configuredDatabaseId) : getFirestore(app);
+  }
+}
+
+export const db = createFirestoreInstance();
 export const auth = getAuth(app);
 
 export enum OperationType {
