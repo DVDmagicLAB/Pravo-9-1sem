@@ -1,0 +1,300 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 1 / Global Safety Net: Deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Reusable Hardened Primitives ===
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified()
+        && request.auth.token.email.lower() == 'dvdaydenko@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    // === Entity Validation Blueprint: UserProfile ===
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'fullName', 'className', 'studyForm', 'note', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'fullName', 'className', 'studyForm', 'note', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 140
+        && data.className in ['9-А', '9-Б', '9-В', '9-Г', '9-Д']
+        && data.studyForm in ['Змішана', 'Екстернат', 'Сімейна']
+        && data.note is string && data.note.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // === Entity Validation Blueprint: Submission (Modular Shallow Helpers) ===
+    function isValidIrac(irac) {
+      return irac is map
+        && irac.keys().hasAll(['issue', 'rule', 'analysis', 'conclusion'])
+        && irac.keys().hasOnly(['issue', 'rule', 'analysis', 'conclusion'])
+        && irac.issue is string && irac.issue.size() <= 2000
+        && irac.rule is string && irac.rule.size() <= 2000
+        && irac.analysis is string && irac.analysis.size() <= 3000
+        && irac.conclusion is string && irac.conclusion.size() <= 2000;
+    }
+
+    function isValidAnswers(a) {
+      return a is map
+        && a.keys().hasAll(['mcq', 'tf', 'matching', 'irac', 'open'])
+        && a.keys().hasOnly(['mcq', 'tf', 'matching', 'irac', 'open'])
+        && a.mcq is map && a.mcq.size() <= 12
+        && a.tf is map && a.tf.size() <= 6
+        && a.matching is map && a.matching.size() <= 3
+        && isValidIrac(a.irac)
+        && a.open is string && a.open.size() <= 5000;
+    }
+
+    function isValidAutoSummary(s) {
+      return s is map
+        && s.keys().hasAll(['gr1', 'gr2', 'gr3', 'totalAuto'])
+        && s.keys().hasOnly(['gr1', 'gr2', 'gr3', 'totalAuto'])
+        && isValidRange(s.gr1, 0, 12)
+        && isValidRange(s.gr2, 0, 10)
+        && isValidRange(s.gr3, 0, 8)
+        && isValidRange(s.totalAuto, 0, 30)
+        && s.totalAuto == (s.gr1 + s.gr2 + s.gr3);
+    }
+
+    function isValidIntegrity(t) {
+      return t is map
+        && t.keys().hasAll(['variantCode', 'pledgeAcceptedAt', 'theoryLockedDuringExam', 'pasteAttempts', 'tabSwitches', 'awaySeconds'])
+        && t.keys().hasOnly(['variantCode', 'pledgeAcceptedAt', 'theoryLockedDuringExam', 'pasteAttempts', 'tabSwitches', 'awaySeconds'])
+        && t.variantCode is string && t.variantCode.size() <= 32
+        && t.pledgeAcceptedAt is string && t.pledgeAcceptedAt.size() <= 40
+        && t.theoryLockedDuringExam is bool
+        && isValidRange(t.pasteAttempts, 0, 999)
+        && isValidRange(t.tabSwitches, 0, 999)
+        && isValidRange(t.awaySeconds, 0, 86400);
+    }
+
+    function isValidRubricMarks(r) {
+      return r is map
+        && r.keys().hasAll(['issue', 'rule', 'analysisGr2', 'analysisGr3', 'conclusion', 'openGr1', 'openGr3'])
+        && r.keys().hasOnly(['issue', 'rule', 'analysisGr2', 'analysisGr3', 'conclusion', 'openGr1', 'openGr3'])
+        && isValidRange(r.issue, 0, 2)
+        && isValidRange(r.rule, 0, 2)
+        && isValidRange(r.analysisGr2, 0, 2)
+        && isValidRange(r.analysisGr3, 0, 1)
+        && isValidRange(r.conclusion, 0, 3)
+        && isValidRange(r.openGr1, 0, 4)
+        && isValidRange(r.openGr3, 0, 4);
+    }
+
+    function isZeroRubric(r) {
+      return r.issue == 0
+        && r.rule == 0
+        && r.analysisGr2 == 0
+        && r.analysisGr3 == 0
+        && r.conclusion == 0
+        && r.openGr1 == 0
+        && r.openGr3 == 0;
+    }
+
+    function hasValidSubmissionKeys(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'fullName', 'className', 'note',
+          'variantId', 'timerMinutes', 'oopNoTimer',
+          'answers', 'autoSummary', 'integrity',
+          'status', 'rubricMarks', 'openPoints',
+          'finalRaw', 'finalGrade', 'finalLevel',
+          'gr1Total', 'gr2Total', 'gr3Total',
+          'teacherComment', 'importNote', 'submittedAt',
+          'serverSubmittedAt', 'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'fullName', 'className', 'studyForm', 'note',
+          'variantId', 'timerMinutes', 'oopNoTimer',
+          'answers', 'autoSummary', 'integrity',
+          'status', 'rubricMarks', 'openPoints',
+          'finalRaw', 'finalGrade', 'finalLevel',
+          'gr1Total', 'gr2Total', 'gr3Total',
+          'teacherComment', 'importNote', 'submittedAt', 'gradedAt',
+          'serverSubmittedAt', 'serverUpdatedAt'
+        ]);
+    }
+
+    function hasValidSubmissionIdentity(data) {
+      return isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 140
+        && data.className is string && data.className.size() >= 1 && data.className.size() <= 120
+        && (!('studyForm' in data) || data.studyForm in ['Змішана', 'Екстернат', 'Сімейна'])
+        && data.note is string && data.note.size() <= 300
+        && data.variantId in [1, 2, 3, 4, 5]
+        && data.timerMinutes in [0, 45, 60]
+        && data.oopNoTimer is bool;
+    }
+
+    function hasValidSubmissionTotals(data) {
+      let r = data.rubricMarks;
+      let a = data.autoSummary;
+      let openSum = r.issue + r.rule + r.analysisGr2 + r.analysisGr3 + r.conclusion + r.openGr1 + r.openGr3;
+      return isValidRange(data.openPoints, 0, 18)
+        && data.openPoints == openSum
+        && isValidRange(data.finalRaw, 0, 48)
+        && data.finalRaw == (a.totalAuto + data.openPoints)
+        && isValidRange(data.finalGrade, 0, 12)
+        && (data.finalRaw > 0 || (data.finalGrade == 0 && data.finalLevel == 'Не виконано'))
+        && data.finalLevel in ['Не виконано', 'Початковий', 'Середній', 'Достатній', 'Високий'];
+    }
+
+    function hasValidSubmissionGrTotals(data) {
+      let r = data.rubricMarks;
+      let a = data.autoSummary;
+      return isValidRange(data.gr1Total, 0, 16)
+        && data.gr1Total == (a.gr1 + r.openGr1)
+        && isValidRange(data.gr2Total, 0, 16)
+        && data.gr2Total == (a.gr2 + r.issue + r.rule + r.analysisGr2)
+        && isValidRange(data.gr3Total, 0, 16)
+        && data.gr3Total == (a.gr3 + r.analysisGr3 + r.conclusion + r.openGr3);
+    }
+
+    function hasValidSubmissionMeta(data) {
+      return data.status in ['submitted', 'graded']
+        && data.teacherComment is string && data.teacherComment.size() <= 2000
+        && data.importNote is string && data.importNote.size() <= 300
+        && data.submittedAt is string && data.submittedAt.size() >= 1 && data.submittedAt.size() <= 40
+        && (!('gradedAt' in data) || (data.gradedAt is string && data.gradedAt.size() <= 40))
+        && data.serverSubmittedAt is timestamp
+        && data.serverUpdatedAt is timestamp;
+    }
+
+    function isValidSubmission(data) {
+      return hasValidSubmissionKeys(data)
+        && hasValidSubmissionIdentity(data)
+        && isValidAnswers(data.answers)
+        && isValidAutoSummary(data.autoSummary)
+        && isValidIntegrity(data.integrity)
+        && isValidRubricMarks(data.rubricMarks)
+        && hasValidSubmissionTotals(data)
+        && hasValidSubmissionGrTotals(data)
+        && hasValidSubmissionMeta(data);
+    }
+
+    function isValidStudentOwnCreate(data, userId) {
+      return isOwner(userId)
+        && data.email.lower() == request.auth.token.email.lower()
+        && data.className in ['9-А', '9-Б', '9-В', '9-Г', '9-Д']
+        && 'studyForm' in data
+        && (
+          (data.studyForm == 'Змішана' && data.timerMinutes == 45)
+          || (data.studyForm in ['Екстернат', 'Сімейна'] && data.timerMinutes == 60)
+        )
+        && data.status == 'submitted'
+        && isZeroRubric(data.rubricMarks)
+        && data.openPoints == 0
+        && data.teacherComment == ''
+        && data.importNote == ''
+        && !('gradedAt' in data);
+    }
+
+    // === Collection: /users/{userId} ===
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email.lower() == request.auth.token.email.lower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'className', 'studyForm', 'note', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // === Collection: /submissions/{userId} ===
+    match /submissions/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && existing().uid == request.auth.uid);
+
+      // Student creates strictly ONCE (status='submitted', zero rubric); Admin may also import JSON backups.
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidSubmission(incoming())
+        && incoming().uid == userId
+        && incoming().serverSubmittedAt == request.time
+        && incoming().serverUpdatedAt == request.time
+        && (isAdmin() || isValidStudentOwnCreate(incoming(), userId));
+
+      // Only verified Teacher Admin can grade/update submissions
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidSubmission(incoming())
+        && isAdmin()
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().variantId == existing().variantId
+        && incoming().serverSubmittedAt == existing().serverSubmittedAt
+        && incoming().serverUpdatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'rubricMarks',
+          'openPoints',
+          'finalRaw',
+          'finalGrade',
+          'finalLevel',
+          'gr1Total',
+          'gr2Total',
+          'gr3Total',
+          'teacherComment',
+          'gradedAt',
+          'serverUpdatedAt'
+        ]);
+
+      // Only Teacher Admin can reset a student's attempt
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+  }
+}

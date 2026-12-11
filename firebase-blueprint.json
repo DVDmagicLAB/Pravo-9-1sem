@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Профіль учня або вчителя, прив’язаний до облікового запису Google.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "className": {
+          "type": "string",
+          "enum": ["9-А", "9-Б", "9-В", "9-Г", "9-Д"]
+        },
+        "studyForm": {
+          "type": "string",
+          "enum": ["Змішана", "Екстернат", "Сімейна"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "fullName", "className", "studyForm", "note", "createdAt", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Єдина фіксована спроба семестрової діагностичної роботи учня з правознавства (9 клас, Розділ 1).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "className": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studyForm": {
+          "type": "string",
+          "enum": ["Змішана", "Екстернат", "Сімейна"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "variantId": {
+          "type": "integer",
+          "enum": [1, 2, 3, 4, 5]
+        },
+        "timerMinutes": {
+          "type": "integer",
+          "enum": [0, 45, 60]
+        },
+        "oopNoTimer": {
+          "type": "boolean"
+        },
+        "answers": {
+          "type": "object"
+        },
+        "autoSummary": {
+          "type": "object"
+        },
+        "integrity": {
+          "type": "object"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "graded"]
+        },
+        "rubricMarks": {
+          "type": "object"
+        },
+        "openPoints": {
+          "type": "integer"
+        },
+        "finalRaw": {
+          "type": "integer"
+        },
+        "finalGrade": {
+          "type": "integer"
+        },
+        "finalLevel": {
+          "type": "string",
+          "enum": ["Не виконано", "Початковий", "Середній", "Достатній", "Високий"]
+        },
+        "gr1Total": {
+          "type": "integer"
+        },
+        "gr2Total": {
+          "type": "integer"
+        },
+        "gr3Total": {
+          "type": "integer"
+        },
+        "teacherComment": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "importNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "submittedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "gradedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "serverSubmittedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "fullName",
+        "className",
+        "note",
+        "variantId",
+        "timerMinutes",
+        "oopNoTimer",
+        "answers",
+        "autoSummary",
+        "integrity",
+        "status",
+        "rubricMarks",
+        "openPoints",
+        "finalRaw",
+        "finalGrade",
+        "finalLevel",
+        "gr1Total",
+        "gr2Total",
+        "gr3Total",
+        "teacherComment",
+        "importNote",
+        "submittedAt",
+        "serverSubmittedAt",
+        "serverUpdatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Приватний профіль користувача (ПІБ, клас 9-А–9-Д, форма навчання). Доступний лише власнику або підтвердженому вчителю-адміністратору."
+    },
+    "/submissions/{userId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Робота учня (1 документ на учня = суворе обмеження 1 спроба). Створюється один раз учнем або імпортується вчителем; оцінюється та скидається лише вчителем."
+    }
+  }
+}

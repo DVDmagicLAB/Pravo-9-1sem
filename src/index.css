@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Rubik", system-ui, -apple-system, sans-serif;
+  --font-sans: "Nunito", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .dark body,
+  body.dark {
+    letter-spacing: 0.008em;
+  }
+}
+
+/* Adaptive exam sheet typography scale (А- / А / А+) */
+.exam-sheet {
+  --exam-base: 17px;
+  --exam-option: 16px;
+  --exam-lead: 14.5px;
+  --exam-title: 20px;
+}
+
+.exam-sheet[data-scale="sm"] {
+  --exam-base: 15.5px;
+  --exam-option: 15px;
+  --exam-lead: 13.5px;
+  --exam-title: 18px;
+}
+
+.exam-sheet[data-scale="lg"] {
+  --exam-base: 19.5px;
+  --exam-option: 18px;
+  --exam-lead: 16px;
+  --exam-title: 22.5px;
+}
+
+.exam-base-text {
+  font-size: var(--exam-base);
+  line-height: 1.68;
+}
+
+.exam-option-text {
+  font-size: var(--exam-option);
+  line-height: 1.55;
+}
+
+.exam-lead-text {
+  font-size: var(--exam-lead);
+  line-height: 1.55;
+}
+
+.exam-title-text {
+  font-size: var(--exam-title);
+  line-height: 1.35;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 14mm 16mm 14mm;
+  }
+
+  html,
+  body,
+  .dark,
+  .dark body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10.5pt !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-surface {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}
